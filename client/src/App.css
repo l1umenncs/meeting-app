@@ -599,21 +599,4 @@ h1, h2, h3, p, label, span {
   color: #1e293b;
 }
 
-.subtitle {
-  color: #64748b;
-}
 
-.result-content,
-.result-content h2,
-.result-content h3 {
-  color: #334155;
-}
-
-.subtitle {
-  max-width: 650px;
-  margin: 8px auto 0;
-  text-align: center;
-  line-height: 1.5;
-  padding: 0 15px;
-  box-sizing: border-box;
-}

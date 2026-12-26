@@ -1,16 +1,195 @@
-# React + Vite
+# AI Meeting Assistant
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Веб-приложение для анализа текстовых расшифровок встреч с помощью AI.
 
-Currently, two official plugins are available:
+Пользователь вставляет текст встречи, после чего приложение формирует краткое резюме и выделяет список задач с ответственными и сроками, если они были прямо указаны в разговоре.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Возможности
 
-## React Compiler
+- Анализ текста встречи.
+- Создание краткого резюме.
+- Выделение задач, обсуждавшихся на встрече.
+- Определение ответственных и сроков, если они прямо указаны.
+- Сообщение об отсутствии задач, если они не были найдены.
+- Проверка пустого ввода.
+- Индикатор загрузки во время обработки.
+- Отображение ошибок и возможность повторить запрос.
+- Сохранение введённого текста при ошибке.
+- Копирование результатов.
+- Примеры текста для быстрого тестирования.
+- Адаптивный интерфейс.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Технологии
 
-## Expanding the ESLint configuration
+**Frontend:**
+- React
+- Vite
+- CSS
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+**Backend:**
+- Node.js
+- Express
+- OpenAI SDK
+
+**AI:**
+- Groq API
+- Модель `openai/gpt-oss-120b`
+
+## Структура проекта
+
+```text
+meeting-app/
+├── client/
+│   ├── src/
+│   │   ├── App.jsx
+│   │   ├── App.css
+│   │   └── index.css
+│   ├── index.html
+│   └── package.json
+├── server.js
+├── package.json
+├── package-lock.json
+├── .env
+├── .env.example
+├── .gitignore
+└── README.md
+```
+
+## Установка и запуск
+
+### 1. Клонирование репозитория
+
+```bash
+git clone https://github.com/l1umenncs/meeting-app.git
+cd meeting-app
+```
+
+### 2. Установка зависимостей
+
+Установка зависимостей backend:
+
+```bash
+npm install
+```
+
+Установка зависимостей frontend:
+
+```bash
+npm install --prefix client
+```
+
+### 3. Настройка переменных окружения
+
+В корне проекта создай файл `.env` и добавь в него:
+
+```env
+GROQ_API_KEY=your_api_key
+PORT=3000
+```
+
+Вместо `your_api_key` укажи свой API-ключ Groq.
+
+### 4. Запуск backend
+
+В первом терминале выполни:
+
+```bash
+node server.js
+```
+
+По умолчанию сервер запускается на:
+
+```text
+http://localhost:3000
+```
+
+### 5. Запуск frontend
+
+Во втором терминале выполни:
+
+```bash
+npm run dev --prefix client
+```
+
+После запуска Vite выведет адрес локального приложения в терминал. Обычно это:
+
+```text
+http://localhost:5173
+```
+
+Открой этот адрес в браузере.
+
+## API
+
+### POST `/api/summarize`
+
+Принимает текст встречи и возвращает результат анализа.
+
+**Пример запроса:**
+
+```json
+{
+  "text": "Обсудили запуск проекта. Анна подготовит дизайн до пятницы."
+}
+```
+
+**Пример ответа:**
+
+```json
+{
+  "summary": "Команда обсудила запуск проекта и подготовку дизайна.",
+  "tasks": [
+    {
+      "title": "Подготовить дизайн",
+      "assignee": "Анна",
+      "deadline": "до пятницы"
+    }
+  ]
+}
+```
+
+Если задачи не найдены, возвращается пустой массив:
+
+```json
+{
+  "summary": "Команда обсудила текущие вопросы проекта.",
+  "tasks": []
+}
+```
+
+## Особенности обработки задач
+
+При анализе текста используются следующие правила:
+
+- Ответственный указывается только в том случае, если он прямо назван для конкретной задачи.
+- Срок указывается только в том случае, если он прямо назван для конкретной задачи.
+- Общие даты релиза не переносятся на отдельные задачи.
+- Если ответственный или срок не указаны, возвращается `null`.
+- Если конкретных задач нет, возвращается пустой массив.
+
+## Обработка ошибок
+
+Backend проверяет входные данные и формат ответа AI.
+
+Если текст пустой, сервер возвращает ошибку `400`.
+
+Если при обращении к API или обработке ответа возникает ошибка, сервер возвращает `500` с понятным сообщением.
+
+Frontend отображает ошибку и позволяет повторить запрос.
+
+## Текущие ограничения
+
+- Приложение работает с текстовыми расшифровками встреч. Загрузка и распознавание аудио пока не реализованы.
+- Качество результата зависит от полноты и точности исходного текста, а также от ответа AI-модели.
+- AI может ошибаться при определении задач, ответственных и сроков.
+- Для доступа к Groq API может потребоваться включённый VPN — доступность зависит от региона и сетевых ограничений.
+- В текущей версии используется Groq API. Для соответствия требованиям проекта провайдера модели можно заменить на OpenAI, Anthropic или DeepSeek.
+
+## Возможные улучшения
+
+- Добавить загрузку аудиозаписей и автоматическое распознавание речи.
+- Улучшить проверку корректности выделенных задач.
+- Добавить историю обработанных встреч.
+- Добавить возможность редактирования задач.
+- Реализовать поддержку нескольких AI-провайдеров.
+

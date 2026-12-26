@@ -31,7 +31,7 @@ const PROMPT = `Проанализируй текст встречи и верн
 
 app.post('/api/summarize', async (req, res) => {
   const { text } = req.body;
-  if (!text || !text.trim()) {
+  if (typeof text !== 'string' || !text.trim()) {
     return res.status(400).json({ error: 'Введите текст встречи' });
   }
 

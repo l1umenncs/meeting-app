@@ -204,6 +204,7 @@ export default function App() {
                 <h3>Не удалось обработать текст</h3>
                 <p>{apiError}</p>
                 <button type="button" className="btn-retry" onClick={handleAnalyze}>
+                  setResult(null);
                   ↻ Повторить запрос
                 </button>
               </div>
